@@ -1,10 +1,22 @@
-FROM mcr.microsoft.com/powershell:7.5.4
-
-# Install PowerShell Universal module
-RUN pwsh -Command \
-    Set-PSRepository -Name PSGallery -InstallationPolicy Trusted ; \
-    Install-Module PowerShellUniversal -Force
-
+# ===== Build Stage =====
+FROM eclipse-temurin:17-jdk-alpine AS build
 WORKDIR /app
 
-CMD ["pwsh"]
+COPY mvnw .
+COPY .mvn .mvn
+COPY pom.xml .
+COPY src src
+
+RUN chmod +x mvnw
+RUN ./mvnw clean package -DskipTests
+
+# ===== Run Stage =====
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+
+# Copy jar from build stage
+COPY --from=build /app/target/*.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
