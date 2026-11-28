@@ -5,37 +5,40 @@ services:
     build: .
     container_name: java_backend
     ports:
-      - "8081:8080"
+      - "8080:8080"
     depends_on:
       - db
     networks:
       - my_network
+    restart: unless-stopped
 
   db:
-    image: mysql:8
-    container_name: www.phontathana.stoer.com_sql_db
+    image: mysql:8.0
+    container_name: phonrathana_sql_db
     environment:
-      MYSQL_ROOT_PASSWORD: root@phonrathana.s.pass
-      MYSQL_DATABASE: phonrathana.stoer.com_db
-      MYSQL_USER: christathana_user
-      MYSQL_PASSWORD: secret.
+      MYSQL_ROOT_PASSWORD: root@phonrathana_pass
+      MYSQL_DATABASE: phonrathana_db
+      MYSQL_USER: phonrathana_user
+      MYSQL_PASSWORD: secret1234
     ports:
       - "3306:3306"
     volumes:
       - ./mysql_data:/var/lib/mysql
     networks:
-      - my_network 
+      - my_network
+    restart: unless-stopped
 
   webapp:
     image: nginx:latest
-    container_name: phonrathana.stoer.com_web_app
+    container_name: phonrathana_web_app
     ports:
-      - "8080:80"
+      - "80:80"          # ប្តូរពី 8080 ទៅ 80 ដើម្បីកុំ conflict ជាមួយ backend
     volumes:
       - ./webapp:/usr/share/nginx/html
     networks:
       - my_network
+    restart: unless-stopped
 
 networks:
   my_network:
-    driver: bridgeo
+    driver: bridge
